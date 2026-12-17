@@ -1,0 +1,1 @@
+"""Lecture context accumulation service (Phase 2)."""

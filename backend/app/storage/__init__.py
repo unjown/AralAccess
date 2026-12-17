@@ -1,0 +1,1 @@
+"""Persistence layer (SQLite when needed, Phase 2+)."""

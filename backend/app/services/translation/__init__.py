@@ -1,0 +1,1 @@
+"""Replaceable translation providers: local Argos Translate (offline) and NVIDIA LLM API."""

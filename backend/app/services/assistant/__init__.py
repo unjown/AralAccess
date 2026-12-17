@@ -1,0 +1,1 @@
+"""AI assistant integration via the NVIDIA OpenAI-compatible API (Phase 2)."""

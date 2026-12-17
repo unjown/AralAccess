@@ -1,0 +1,16 @@
+# AralAccess backend — direct dependencies (pinned to Phase 1 verified versions).
+# Python 3.11.9. Full transitive lock: pip freeze inside backend\.venv.
+fastapi==0.168.1
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+faster-whisper==1.2.1
+argostranslate==1.11.0
+openai==3.72.0
+python-dotenv==1.2.4
+psutil==7.2.2
+gtts==2.5.4
+httpx==0.29.0
+pytest==9.2.0
+# Spacy multilingual sentencizer used by argostranslate (ARGOS_CHUNK_TYPE=SPACY path).
+xx-sent-ud-sm==3.8.0

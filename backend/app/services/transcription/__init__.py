@@ -1,0 +1,1 @@
+"""Streaming speech recognition service built on faster-whisper (CTranslate2, CPU INT8)."""

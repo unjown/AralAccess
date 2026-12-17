@@ -1,0 +1,1 @@
+"""Visualization suggestion and configuration (Phase 2)."""
