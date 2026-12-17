@@ -81,7 +81,9 @@ async def main() -> None:
             for event in translations if event["transcriptId"] in by_id
         ],
         "pairedIds": [event["transcriptId"] for event in translations if event["transcriptId"] in by_id],
+        "finalCaptions": [{"originalText": event["originalText"], "refinedText": event.get("refinedText")} for event in finals],
         "conceptIds": [event["concept"]["id"] for event in events if event["type"] == "concept.detected"],
+        "conceptConfidences": [event["concept"]["confidence"] for event in events if event["type"] == "concept.detected"],
         "receivedEventTypes": [event["type"] for event in events],
         "backendPeakRssMiB": round(peak_rss / 1024 / 1024, 1),
         "backendCpuSeconds": round((cpu_after.user + cpu_after.system) - (cpu_before.user + cpu_before.system), 2),

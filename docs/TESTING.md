@@ -1,5 +1,12 @@
 # TESTING
 
+## Inline visualization upgrade — 2026-12-17
+
+- Backend: `cd backend && .venv\Scripts\python.exe -m pytest -q` → **100 passed in 59.21 s**.
+- Frontend: `npm run build` passed; `npm run lint` passed without warnings. `node --test tests/calculations.test.ts tests/sceneConfig.test.ts` → **9 passed**.
+- Real recorded-audio WebSocket sample, repeated twice on one backend process: each run returned 3 final captions, 3 matching translations, 0 translation failures, and an `ohms_law` concept event at confidence 0.98. Run 1 caption delays from segment end: 3.848, 7.765, 4.540 s; translation after caption: 0.359, 0.859, 1.313 s; peak backend RSS 1038.4 MiB. Run 2: 5.516, 9.438, 11.750 s; translation after caption: 0.578, 2.171, 1.734 s; peak RSS 1133.7 MiB. The second run had overlapping repeated ASR wording.
+- User reports browser tab audio works. This turn did not automate browser visuals or WebGL fallback because the browser host was unavailable. Full live inline question approval remains an acceptance check.
+
 ## Classroom refinement verification — 2026-12-17
 
 | Check | Actual result |

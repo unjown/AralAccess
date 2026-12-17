@@ -96,6 +96,7 @@ class TranscriptionService:
             "condition_on_previous_text": False,
             "vad_filter": True,
             "hallucination_silence_threshold": self._settings.whisper_hallucination_silence_seconds,
+            "initial_prompt": "Classroom science terms: Ohm's law, voltage, current, resistance, Newton's laws, projectile motion, quadratic function, bubble sort.",
         }
         if language is None:
             kwargs["language_detection_segments"] = 1

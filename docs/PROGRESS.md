@@ -1,5 +1,11 @@
 # PROGRESS
 
+## Inline visualization upgrade — 2026-12-17
+
+- Listen now renders a supported, confident concept beside captions automatically, with pin and expand controls. The same visualizer and scene state are shared with Visualize. Finalized lecture text supplies validated values; student adjustments take precedence.
+- Added lazy Three.js Newton model with orbit controls and SVG fallback. The other four scenes remain SVG. Raw ASR and optional context-refined captions are stored separately.
+- Backend suite: 100 passed. Frontend build/lint passed. Nine calculation and scene extraction tests passed. Two recorded-audio WebSocket runs after the detector reset each received three paired translations and an Ohm's law concept event. Browser layout, WebGL fallback, and full inline question flow were not automated in this turn; the user reports browser tab audio works.
+
 ## Classroom integration refinement — 2026-12-17
 
 - Reworked Listen as a compact caption workspace with paired original/translated segments, timestamps, source selection, recording controls and a concept panel. Manual text and file upload appear only when chosen.

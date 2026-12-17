@@ -91,14 +91,15 @@ def insert_segment(
     target_language: Optional[str] = None,
     translated_text: Optional[str] = None,
     translation_status: str = "pending",
+    refined_text: Optional[str] = None,
 ) -> None:
     with db_cursor() as cur:
         cur.execute(
             """
-            INSERT INTO transcript_segments (id, lecture_id, start, end, text, translated_text, source_language, target_language, translation_status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO transcript_segments (id, lecture_id, start, end, text, refined_text, translated_text, source_language, target_language, translation_status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (segment_id, lecture_id, start, end, text, translated_text, source_language, target_language, translation_status, utc_now_iso()),
+            (segment_id, lecture_id, start, end, text, refined_text, translated_text, source_language, target_language, translation_status, utc_now_iso()),
         )
 
 

@@ -1,5 +1,9 @@
 # Known limitations
 
+- The new inline visualization, mobile layout, WebGL fallback and live question approval were not browser tested in this turn. The user reports existing browser tab audio works.
+- Newton's optional Three.js chunk is 558.48 kB minified (137.59 kB gzip) and loads only when its 3D model is opened. GPU frame time was not measured. The SVG view remains available.
+- Scientific ASR correction is deliberately narrow: it changes an "arms law" mishearing only with nearby electrical evidence. It does not retroactively revise earlier segments. Two paced sample runs still showed variable caption delay and one run repeated overlapping words.
+
 - **Browser acceptance remains open.** The browser tab host was unavailable, and automatic approval review rejected switching Chrome from a signed-in Oracle Cloud page to the existing AralAccess tab because the target was considered uncertain. No cloud action was taken. Real tab sharing, physical microphone input, the YouTube demonstration, mobile layouts, screen-reader use and speech synthesis were not observed. Recorded-audio WebSocket integration is a separate verified path.
 - Desktop Chromium tab capture requires the user to select a tab and enable its audio in the browser picker. `getDisplayMedia` is unavailable in some browsers and is not claimed as a mobile feature. Live audio requires a secure context (localhost or HTTPS); a plain LAN HTTP address is insufficient for mobile microphone access.
 - Capture currently uses `ScriptProcessorNode`; it works with the existing PCM16 backend contract but is deprecated in browsers. Move to AudioWorklet after the live capture workflow has been verified on target devices.

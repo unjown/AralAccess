@@ -1,5 +1,7 @@
 # CONTRACTS
 
+Inline visualization update: `transcript.final` may include `refinedText` when a context-supported scientific correction is applied. `originalText` remains raw ASR; translation uses refined text when present and retains the same segment id. Saved segments expose optional `refinedText`. Existing fields remain unchanged.
+
 Classroom refinement note (2026-12-17): browser tab audio uses `getDisplayMedia` in the frontend and sends the same mono PCM16 WebSocket frames as microphone capture. The backend wire contract did not change. The local scientific glossary refines `translation.final.translatedText` without changing the event shape or original transcript.
 
 Phase 3 note (2026-12-17): the frontend currently consumes the existing endpoints described here. No backend wire contract was changed. Browser integration is not fully validated; see TESTING.md.

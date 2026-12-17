@@ -5,6 +5,8 @@ import SpeakScreen from './features/speak/SpeakScreen';
 import AskScreen, { type AskMessage } from './features/ask/AskScreen';
 import LessonsScreen, { type LessonDetail, type Session } from './features/lessons/LessonsScreen';
 import { openAudioCapture, type CaptureHandle, type LiveSource } from './services/audioCapture';
+import { extractSceneMentions, validateSceneMention } from './features/visualize/sceneConfig';
+import { useSceneStore } from './features/visualize/sceneStore';
 
 const API = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000';
 async function api<T>(path: string, options?: RequestInit): Promise<T>{
@@ -27,6 +29,9 @@ function App(){
     const [captions, setCaptions] = useState<Caption[]>([]);
     const [partial, setPartial] = useState('');
     const [concept, setConcept] = useState<{ id: string; label: string; visualizationId?: string } | null>(null);
+    const [inlineVizId, setInlineVizId] = useState('');
+    const [vizPinned, setVizPinned] = useState(false);
+    const [vizExpanded, setVizExpanded] = useState(false);
     const [lectureId, setLectureId] = useState('');
     const [status, setStatus] = useState('Idle');
     const [inputSource, setInputSource] = useState<'microphone' | 'tab' | 'recording' | 'text'>('microphone');
@@ -50,6 +55,11 @@ function App(){
     const captureRef = useRef<CaptureHandle | null>(null);
     const startedRef = useRef(false);
     const abortRef = useRef<AbortController | null>(null);
+    const catalogRef = useRef(catalog);
+    const vizPinnedRef = useRef(vizPinned);
+    const applyMention = useSceneStore(state => state.applyMention);
+    useEffect(() => { catalogRef.current = catalog; }, [catalog]);
+    useEffect(() => { vizPinnedRef.current = vizPinned; }, [vizPinned]);
     useEffect(() => {
         Promise.all([api<{ sources: string[]; targets: string[] }>('/languages'), api<{ visualizations: Visualization[] }>('/api/visualizations')]).then(([langs, data]) => {
             setLanguages(langs); setCatalog(data.visualizations);
@@ -88,6 +98,14 @@ function App(){
         startedRef.current = false;
         if(capture) void capture.stop();
     }
+    function applyLectureText(text: string, segmentId: string){
+        for(const mention of extractSceneMentions(text, segmentId)){
+            const definition = catalogRef.current.find(item => item.id === mention.visualizationId);
+            if(!definition) continue;
+            const validated = validateSceneMention(mention, definition.params);
+            if(Object.keys(validated.params).length) applyMention(validated);
+        }
+    }
     async function start(source: LiveSource){
         setError('');
         setStatus('Connecting');
@@ -114,10 +132,20 @@ function App(){
                 if(data.type === 'resumed') setStatus('Listening');
                 if(data.type === 'stopped') setStatus('Stopped');
                 if(data.type === 'transcript.partial') setPartial(data.text);
-                if(data.type === 'transcript.final'){ setPartial(''); setCaptions(items => [...items, data].slice(-200)); }
+                if(data.type === 'transcript.final'){
+                    setPartial('');
+                    setCaptions(items => [...items, data].slice(-200));
+                    applyLectureText(data.refinedText || data.originalText, data.id);
+                }
                 if(data.type === 'translation.final') setCaptions(items => items.map(item => item.id === data.transcriptId ? { ...item, translatedText: data.translatedText, translationStatus: 'complete' } : item));
                 if(data.type === 'translation.failed') setCaptions(items => items.map(item => item.id === data.transcriptId ? { ...item, translationStatus: 'failed' } : item));
-                if(data.type === 'concept.detected' && data.active) setConcept(data.concept);
+                if(data.type === 'concept.detected' && data.active){
+                    setConcept(data.concept);
+                    if(data.concept.visualizationId && data.concept.confidence >= 0.65) setInlineVizId(current => {
+                        const scene = useSceneStore.getState().scenes[current];
+                        return vizPinnedRef.current || scene?.elementId || scene?.question ? current : data.concept.visualizationId;
+                    });
+                }
                 if(data.type === 'error') setError(data.message);
             };
             socket.onerror = () => { if(socketRef.current === socket) setError('Live connection failed. Check backend readiness.'); };
@@ -219,7 +247,14 @@ function App(){
                 captionMode={captionMode}
                 captionSize={captionSize}
                 concept={concept}
+                inlineVizId={inlineVizId}
+                vizPinned={vizPinned}
+                vizExpanded={vizExpanded}
+                onPinVisualization={() => setVizPinned(value => { vizPinnedRef.current = !value; return !value; })}
+                onExpandVisualization={() => setVizExpanded(value => !value)}
                 onOpenVisualization={id => { setVizId(id); setPage('Visualize'); }}
+                onAcceptVisualization={id => { setInlineVizId(id); vizPinnedRef.current = false; setVizPinned(false); }}
+                visualization={<Visualizer mode="inline" catalog={catalog} vizId={inlineVizId} onVizChange={setInlineVizId} lectureId={lectureId} language={language} onLanguageChange={setLanguage} onError={setError} onSpeak={say} onAsk={text => { setAskText(text); setPage('Ask'); }} />}
                 manual={manual}
                 onManualChange={setManual}
                 onProcessText={processText}

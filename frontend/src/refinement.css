@@ -155,9 +155,41 @@ button{
 }
 .listenGrid{
     display: grid;
-    grid-template-columns: minmax(0, 2.2fr) minmax(230px, .9fr);
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
     align-items: start;
     gap: .75rem;
+}
+.listenGrid.expandedVisualization{
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+}
+.liveVizPanel{
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: .8rem;
+}
+.liveVizPanel .panelHeading{
+    align-items: start;
+    gap: .5rem;
+    flex-wrap: wrap;
+}
+.liveVizPanel .panelHeading .actions{
+    margin: 0;
+}
+.inlineVisualize .vizWorkspace{
+    display: block;
+}
+.inlineVisualize .vizSide{
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: .6rem 0 0;
+}
+.inlineVisualize .simulationPane .diagram svg{
+    max-height: 210px;
+}
+.inlineVisualize h2{
+    margin-top: .5rem;
 }
 .captionPanel, .conceptPanel, .composerPanel, .lessonDetail{
     min-width: 0;
@@ -300,6 +332,37 @@ button{
 .simulationPane .diagram svg{
     max-height: 360px;
 }
+.diagram [role="button"]{
+    cursor: pointer;
+}
+.diagram [role="button"]:focus-visible{
+    outline: 3px solid #c77b28;
+    outline-offset: 3px;
+}
+.diagram .diagramSelected{
+    stroke: #c77b28;
+}
+.threeScene{
+    width: 100%;
+    min-height: 180px;
+    background: #eaf2e9;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.dark .threeScene{
+    background: #223d2e;
+}
+.paramSource{
+    display: block;
+    margin-top: .2rem;
+    font-size: .72em;
+    font-weight: 400;
+    color: #596d5e;
+}
+.dark .paramSource{
+    color: #c4d3c4;
+}
 .simulationPane .formula{
     font-size: 1rem;
     margin: .35rem 0;
@@ -426,7 +489,7 @@ button{
     border-bottom: 1px solid var(--line);
 }
 @media(max-width: 800px){
-    .listenGrid, .speakLayout, .vizWorkspace, .lessonsLayout{
+    .listenGrid, .listenGrid.expandedVisualization, .speakLayout, .vizWorkspace, .lessonsLayout{
         grid-template-columns: 1fr;
     }
     .composerPanel{

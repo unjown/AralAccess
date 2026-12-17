@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+from collections import deque
 from typing import Any, Awaitable, Callable, Optional
 from uuid import uuid4
 
@@ -24,11 +25,12 @@ from app.models.events import (
     TranslationFinalEvent,
     utc_now_iso,
 )
-from app.services.concepts.detector import detect_for_text
+from app.services.concepts.detector import concept_detector, detect_for_text
 from app.services.context.store import ContextSegment, context_store
 from app.services.language.detection import detect_language
 from app.services.translation.manager import translation_manager
 from app.services.transcription.engine import transcription_service
+from app.services.transcription.science_refinement import refine_scientific_caption
 from app.storage import repository
 
 logger = logging.getLogger(__name__)
@@ -66,6 +68,9 @@ class LiveTranscriptionSession:
         self.dropped_frames_while_paused = 0
         self.lecture_id: Optional[str] = None
         self._last_partial_text: Optional[str] = None
+        self._recent_final_texts: deque[str] = deque(maxlen=2)
+        self._last_concept_confidence = 0.0
+        self._last_concept_id: Optional[str] = None
         self._shutting_down = False
         self._send_failed = False
         self._worker_busy = False
@@ -134,6 +139,7 @@ class LiveTranscriptionSession:
             self.lecture_id = repository.generate_lecture_id()
             repository.create_lecture(self.lecture_id, self.source_language, self.target_language, subject)
             context_store.start_lecture(self.lecture_id, self.source_language, self.target_language, subject)
+        concept_detector.reset()
         self.state = "streaming"
         self._worker_task = asyncio.create_task(self._translation_worker())
         await self.send_event(StartedEvent(lecture_id=self.lecture_id, note="Transcription started. Send binary PCM16 mono audio frames."))
@@ -283,7 +289,10 @@ class LiveTranscriptionSession:
         return emitted
 
     async def _emit_final(self, start: float, end: float, text: str, detected_language: Optional[str]) -> None:
-        source = detected_language or detect_language(text) or "auto"
+        refined_text = refine_scientific_caption(text, list(self._recent_final_texts))
+        self._recent_final_texts.append(refined_text)
+        caption_text = refined_text
+        source = detected_language or detect_language(caption_text) or "auto"
         target = self.target_language
         segment_id = uuid4().hex
         translated: Optional[str] = None
@@ -293,13 +302,14 @@ class LiveTranscriptionSession:
             if source == "auto":
                 logger.info("Source language unresolved for segment %s; translation skipped.", segment_id)
         else:
-            cached = translation_manager.cached(text, source, target)
+            cached = translation_manager.cached(caption_text, source, target)
             if cached is not None:
                 translated = cached
                 status = "complete"
         event = TranscriptFinalEvent(
             id=segment_id,
             original_text=text,
+            refined_text=refined_text if refined_text != text else None,
             translated_text=translated,
             translation_status=status,
             source_language=source,
@@ -309,13 +319,13 @@ class LiveTranscriptionSession:
         )
         await self.send_event(event)
         if self.lecture_id:
-            repository.insert_segment(segment_id, self.lecture_id, start, end, text, source, target, translated, status)
+            repository.insert_segment(segment_id, self.lecture_id, start, end, text, source, target, translated, status, refined_text if refined_text != text else None)
             context_store.add_segment(
                 ContextSegment(
                     id=segment_id,
                     start=start,
                     end=end,
-                    text=text,
+                    text=caption_text,
                     translated_text=translated,
                     source_language=source,
                     target_language=target,
@@ -323,15 +333,18 @@ class LiveTranscriptionSession:
                     created_at=utc_now_iso(),
                 )
             )
-        outcome = await asyncio.to_thread(detect_for_text, text)
-        if outcome.active and outcome.changed:
+        outcome = await asyncio.to_thread(detect_for_text, caption_text)
+        confidence_crossed = outcome.active and outcome.active.id == self._last_concept_id and self._last_concept_confidence < 0.65 <= outcome.active.confidence
+        if outcome.active and (outcome.changed or confidence_crossed):
             matched_keywords = outcome.matches[0].matched_keywords if outcome.matches else []
             context_store.record_concept(outcome.active, matched_keywords)
             if self.lecture_id:
                 repository.insert_concept(self.lecture_id, outcome.active.id, outcome.active.confidence, matched_keywords)
             await self.send_event(ConceptDetectedEvent(concept=outcome.active))
+            self._last_concept_id = outcome.active.id
+            self._last_concept_confidence = outcome.active.confidence
         if status == "pending":
-            self._enqueue_translation(segment_id, text, source, target)
+            self._enqueue_translation(segment_id, caption_text, source, target)
 
     def _enqueue_translation(self, segment_id: str, text: str, source: str, target: str) -> None:
         try:

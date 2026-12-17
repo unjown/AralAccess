@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS transcript_segments (
     start REAL NOT NULL,
     end REAL NOT NULL,
     text TEXT NOT NULL,
+    refined_text TEXT,
     translated_text TEXT,
     source_language TEXT NOT NULL,
     target_language TEXT,
@@ -86,6 +87,9 @@ def init_db() -> None:
     conn = get_connection()
     try:
         conn.executescript(_SCHEMA)
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(transcript_segments)")}
+        if "refined_text" not in columns:
+            conn.execute("ALTER TABLE transcript_segments ADD COLUMN refined_text TEXT")
         conn.commit()
     finally:
         conn.close()

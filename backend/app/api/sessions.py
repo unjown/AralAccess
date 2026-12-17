@@ -122,9 +122,11 @@ async def export_session(lecture_id: str, format: str = "json"):
         lines = [f"# {lecture_id}", f"# subject: {row['subject'] or 'unknown'}", ""]
         for segment in segments:
             line = f"[{segment['start']:.1f}s-{segment['end']:.1f}s] {segment['text']}"
-            if segment["translated_text"]:
-                line += f"  =>  {segment['translated_text']}"
             lines.append(line)
+            if segment.get("refined_text"):
+                lines.append(f"  Refined caption: {segment['refined_text']}")
+            if segment["translated_text"]:
+                lines.append(f"  Translation: {segment['translated_text']}")
         return PlainTextResponse("\n".join(lines), media_type="text/plain; charset=utf-8")
     if format != "json":
         raise ValidationError("Format must be 'json' or 'txt'.")
