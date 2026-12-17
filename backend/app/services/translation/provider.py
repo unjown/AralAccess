@@ -80,6 +80,7 @@ class ArgosTranslationProvider(TranslationProvider):
 
     def __init__(self) -> None:
         self._pairs = scan_installed_argos_pairs()
+        self.is_warm = False
 
     def translate(self, text: str, source_lang: str, target_lang: str) -> str:
         from argostranslate import settings
@@ -90,7 +91,9 @@ class ArgosTranslationProvider(TranslationProvider):
         settings.chunk_type = settings.ChunkType.SPACY
         import argostranslate.translate
 
-        return argostranslate.translate.translate(text, source_lang, target_lang)
+        translated = argostranslate.translate.translate(text, source_lang, target_lang)
+        self.is_warm = True
+        return translated
 
     def is_available(self) -> bool:
         return bool(self._pairs)

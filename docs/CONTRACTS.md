@@ -1,5 +1,9 @@
 # CONTRACTS
 
+Classroom refinement note (2026-12-17): browser tab audio uses `getDisplayMedia` in the frontend and sends the same mono PCM16 WebSocket frames as microphone capture. The backend wire contract did not change. The local scientific glossary refines `translation.final.translatedText` without changing the event shape or original transcript.
+
+Phase 3 note (2026-12-17): the frontend currently consumes the existing endpoints described here. No backend wire contract was changed. Browser integration is not fully validated; see TESTING.md.
+
 Backend/frontend wire contracts for AralAccess. Protocol version **1**. **All endpoints below are implemented and tested** (Phase 2, 2026-12-17 — see docs/TESTING.md).
 
 Conventions:

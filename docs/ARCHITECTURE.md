@@ -1,5 +1,7 @@
 # ARCHITECTURE
 
+Phase 3 note (2026-12-17): the current frontend is a single `App.tsx` implementation using SVG diagrams and browser ScriptProcessor audio capture. The feature split and AudioWorklet architecture below describe the target design, not the current implementation. The current implementation requires modularization and an AudioWorklet before release.
+
 ## 1. System overview
 
 ```

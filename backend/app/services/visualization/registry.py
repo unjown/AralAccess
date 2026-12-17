@@ -96,6 +96,7 @@ PROJECTILE_MOTION = VizDefinition(
         VizElement(id="trajectory", label_en="Trajectory", label_tl="Trajectory", element_type="region", description_en="Parabolic path of the projectile.", description_tl="Parabolic na daanan ng proyektil.", metadata={"role": "path"}),
         VizElement(id="angle", label_en="Launch angle", label_tl="Anggulo", element_type="parameter", description_en="Angle above the horizontal at launch.", description_tl="Anggulo mula sa pahalang.", metadata={"role": "angle"}),
         VizElement(id="range", label_en="Range", label_tl="Abot", element_type="parameter", description_en="Horizontal distance travelled.", description_tl="Distansyang naabot sa pahalang.", metadata={"role": "distance"}),
+        VizElement(id="landingPoint", label_en="Landing point", label_tl="Punto ng paglapag", element_type="node", description_en="Where the projectile returns to ground level.", description_tl="Kung saan bumabalik sa lupa ang proyektil.", metadata={"role": "landing"}),
         VizElement(id="velocityVector", label_en="Velocity vector", label_tl="Bilis na vector", element_type="node", description_en="Speed and direction of motion.", description_tl="Bilis at direksyon ng galaw.", metadata={"role": "vector"}),
     ),
     terminology={
@@ -121,6 +122,7 @@ NEWTONS_LAWS = VizDefinition(
     ),
     elements=(
         VizElement(id="block", label_en="Block", label_tl="Block", element_type="component", description_en="Object with mass.", description_tl="Bagay na may masa.", metadata={"role": "object"}),
+        VizElement(id="mass", label_en="Mass", label_tl="Masa", element_type="parameter", description_en="Amount of matter in the block.", description_tl="Dami ng materya sa block.", metadata={"role": "mass"}),
         VizElement(id="forceArrow", label_en="Applied force", label_tl="Puwersa", element_type="node", description_en="Push or pull acting on the block.", description_tl="Tulak o hila sa block.", metadata={"role": "force"}),
         VizElement(id="friction", label_en="Friction", label_tl="Friction", element_type="component", description_en="Force opposing the motion.", description_tl="Puwersang humaharang sa galaw.", metadata={"role": "opposition"}),
         VizElement(id="acceleration", label_en="Acceleration", label_tl="Akselerasyon", element_type="parameter", description_en="Rate of change of velocity, a = F / m.", description_tl="Bilis ng pagbabago ng bilis, a = F / m.", metadata={"role": "result"}),
@@ -150,6 +152,9 @@ MATH_FUNCTIONS = VizDefinition(
     ),
     elements=(
         VizElement(id="curve", label_en="Curve", label_tl="Kurba", element_type="region", description_en="The graph of the function.", description_tl="Ang graph ng punyon.", metadata={"role": "graph"}),
+        VizElement(id="coefficientA", label_en="Coefficient a", label_tl="Coefficient a", element_type="parameter", description_en="Controls slope or quadratic curvature.", description_tl="Nakaaapekto sa slope o kurba.", metadata={"role": "coefficient", "name": "a"}),
+        VizElement(id="coefficientB", label_en="Coefficient b", label_tl="Coefficient b", element_type="parameter", description_en="Controls linear term.", description_tl="Nakaaapekto sa linear term.", metadata={"role": "coefficient", "name": "b"}),
+        VizElement(id="coefficientC", label_en="Coefficient c", label_tl="Coefficient c", element_type="parameter", description_en="Controls quadratic vertical offset.", description_tl="Nakaaapekto sa taas ng quadratic curve.", metadata={"role": "coefficient", "name": "c"}),
         VizElement(id="vertex", label_en="Vertex", label_tl="Vertex", element_type="node", description_en="Highest or lowest point of the parabola.", description_tl="Pinakamataas o pinakamababang punto.", metadata={"role": "point"}),
         VizElement(id="roots", label_en="Roots", label_tl="Mga ugat", element_type="node", description_en="Points where the function equals zero.", description_tl="Mga punto kung saan ang punyon ay zero.", metadata={"role": "point"}),
         VizElement(id="yIntercept", label_en="Y-intercept", label_tl="Y-intercept", element_type="node", description_en="Where the curve crosses the y-axis.", description_tl="Kung saan tinatahak ng kurba ang y-axis.", metadata={"role": "point"}),

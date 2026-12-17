@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     translation_source_lang: str = "en"
     translation_target_lang: str = "tl"
     translation_timeout_seconds: float = 15.0
+    translation_cold_timeout_seconds: float = 45.0
     translation_cache_size: int = 1024
     translation_queue_size: int = 32
     translation_max_concurrency: int = 2

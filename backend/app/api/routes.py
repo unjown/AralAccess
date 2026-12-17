@@ -42,7 +42,9 @@ async def ready() -> JSONResponse:
     except Exception as exc:
         checks.append(CheckResult(name="database", status="error", detail=str(exc)))
     provider = translation_manager.provider
-    if provider.is_available():
+    if provider.is_available() and get_settings().warmup_on_startup and not getattr(provider, "is_warm", True):
+        checks.append(CheckResult(name="translation", status="degraded", detail=f"{provider.name} warming up"))
+    elif provider.is_available():
         checks.append(CheckResult(name="translation", status="ok", detail=provider.name))
     else:
         checks.append(CheckResult(name="translation", status="degraded", detail=f"{provider.name} unavailable"))
@@ -67,7 +69,7 @@ async def providers() -> ProvidersResponse:
     translation = ProviderStatus(
         name=translation_provider.name,
         type=translation_provider.provider_type,
-        status="ready" if translation_provider.is_available() else "unavailable",
+        status="loading" if translation_provider.is_available() and settings.warmup_on_startup and not getattr(translation_provider, "is_warm", True) else ("ready" if translation_provider.is_available() else "unavailable"),
         detail=translation_provider.note(),
     )
     llm = ProviderStatus(

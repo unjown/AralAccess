@@ -1,0 +1,66 @@
+[
+  {
+    "source": "Voltage equals current times resistance in this circuit.",
+    "sourceLanguage": "en",
+    "targetLanguage": "tl",
+    "argos": "Ang Voltage ay katumbas ng kasalukuyang mga panahon ng paglaban sa sirkitong ito.",
+    "refined": "Ang Voltage ay katumbas ng koryente na minumultiplika sa resistansiya sa sirkitong ito.",
+    "status": "complete"
+  },
+  {
+    "source": "The current lesson covers Newton's laws.",
+    "sourceLanguage": "en",
+    "targetLanguage": "tl",
+    "argos": "Ang kasalukuyang aralin ay sumasaklaw sa mga batas ni Newton.",
+    "refined": "Ang kasalukuyang aralin ay sumasaklaw sa mga batas ni Newton.",
+    "status": "complete"
+  },
+  {
+    "source": "A projectile has velocity and launch angle.",
+    "sourceLanguage": "en",
+    "targetLanguage": "tl",
+    "argos": "Ang isang projectile ay may alun - alon at naglulunsad ng anggulo.",
+    "refined": "Ang isang projectile ay may bilis at anggulo ng paglunsad.",
+    "status": "complete"
+  },
+  {
+    "source": "The quadratic function has a vertex and x intercept.",
+    "sourceLanguage": "en",
+    "targetLanguage": "tl",
+    "argos": "Ang quadratic function ay may vertex at x interception.",
+    "refined": "Ang quadratic function ay may vertex at x-intercept.",
+    "status": "complete"
+  },
+  {
+    "source": "Bubble sort compares and swaps array elements.",
+    "sourceLanguage": "en",
+    "targetLanguage": "tl",
+    "argos": "Bubble ang uri at nagpapalitan ng iba't ibang elemento.",
+    "refined": "Ang bubble sort ay naghahambing at nagpapalit ng mga elemento ng array.",
+    "status": "complete"
+  },
+  {
+    "source": "Ang boltahe ay katumbas ng koryente na minumultiplika sa resistansiya.",
+    "sourceLanguage": "tl",
+    "targetLanguage": "en",
+    "argos": "The volt is equivalent to the current that is detected in resistance.",
+    "refined": "The voltage is equivalent to the current multiplied by resistance.",
+    "status": "complete"
+  },
+  {
+    "source": "Ang anggulo ng paglunsad ay nakaaapekto sa abot ng projectile.",
+    "sourceLanguage": "tl",
+    "targetLanguage": "en",
+    "argos": "The angle of landing affects the size of the projectile.",
+    "refined": "The launch angle affects the projectile's range.",
+    "status": "complete"
+  },
+  {
+    "source": "Pinaghahambing at pinagpapalit ng bubble sort ang mga elemento ng array.",
+    "sourceLanguage": "tl",
+    "targetLanguage": "en",
+    "argos": "Bubble sort compares and replaces the array elements.",
+    "refined": "Bubble sort compares and swaps the array elements.",
+    "status": "complete"
+  }
+]

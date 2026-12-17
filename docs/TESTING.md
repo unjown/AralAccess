@@ -1,5 +1,40 @@
 # TESTING
 
+## Classroom refinement verification — 2026-12-17
+
+| Check | Actual result |
+| --- | --- |
+| Backend full suite, run from `backend` | `98 passed in 61.17s` after the final glossary wording adjustment |
+| Frontend `npm run build` | Passed, TypeScript clean, 24 modules, JS 252.05 kB / 78.24 kB gzip |
+| Frontend `npm run lint` | Passed with no output |
+| Visualizer regression tests | `node --test tests/calculations.test.ts`: 4 passed |
+| Scientific translation examples | 8 local Argos examples recorded in `SCIENTIFIC_TRANSLATION_EXAMPLES.json`; both raw and refined text retained |
+| Browser UI, microphone and tab sharing | Not executed: browser tab host unavailable; automatic approval review rejected a Chrome tab switch from a signed-in Oracle Cloud page as an uncertain target |
+
+The recorded-audio live WebSocket benchmark from Phase 4 used `scripts/samples/english_sample.wav` (16.247 s) and `scripts/benchmark_live_ws.py`, not browser microphone or tab capture. `phase4_benchmark.json` records 3 final captions, 3 matching `translation.final` events, 0 translation failures, and `ohms_law` detection. Measured delays from each segment end to final caption: 5.886, 5.745, 5.839 s; translation after each caption: 0.328, 0.969, 0.297 s. Peak backend RSS was 1038.9 MiB, CPU 79.25 s over 23.55 s wall time. This is one sample run, not a mobile or classroom performance benchmark.
+
+### Manual browser acceptance still required
+
+1. Start backend and frontend with `DEMO_GUIDE.md` commands, wait for `/ready`, then open the Vite localhost URL in desktop Chrome or Edge.
+2. In another tab, play an educational Ohm's law video. In Listen select **Browser tab audio**, English and Filipino; click **Start listening** and choose that tab with **Share tab audio** enabled. Confirm captions and paired translations arrive, then pause/resume, stop sharing from the browser, and verify AralAccess changes status and can start again.
+3. Repeat using **Microphone** and live speech; this is a separate test from recorded-audio integration. Deny permission once and verify the error and fallback controls.
+4. Open the suggested visualization; change scientific parameters, choose Resistor, generate/edit a question, approve/display, then approve/speak only after checking an installed voice. Verify Speak lesson vocabulary, Ask streaming response, and Lessons transcript persistence.
+5. Repeat at 360 px and 390 px mobile widths, large text, keyboard only and dark theme. Check horizontal overflow, touch targets, focus order and the tab-capture unsupported message on mobile.
+
+Browser console errors, screenshots, voice availability and capture cleanup could not be observed. The browser tab host was unavailable; a native Chrome tab switch was rejected by automatic approval review because Chrome was focused on a signed-in Oracle Cloud page and the target was considered uncertain. No Oracle Cloud action was taken. The source contains explicit resource cleanup, but runtime validation is pending.
+
+## Phase 3 verification — 2026-12-17
+
+From the repository root, `backend\.venv\Scripts\python.exe -m pytest -q -m "not integration"`: **90 passed, 4 deselected** in 15.58 s. Invoking pytest from the root produced an unregistered `integration` marker warning because its configuration is in `backend\pytest.ini`.
+
+Full `backend\.venv\Scripts\python.exe -m pytest -q`: **93 passed, 1 failed** in 72.66 s. The failing test was `test_live_ws_pipeline_with_real_whisper_and_argos`: final captions and concept detection occurred, but the assertion requiring a `translation.final` event failed. This may be timing dependent; it has not been diagnosed or fixed.
+
+`npm run build` in `frontend`: passed. `npm run lint`: passed with React hook warnings.
+
+Real uvicorn startup succeeded. `/ready` returned ready with transcription/database/translation checks ok; `/languages` returned translation targets `tl` and `en`; `/providers` reported local Whisper and Argos ready. These checks do not establish end-to-end browser microphone behavior.
+
+The six requested end-to-end scenarios, accessible screen reader test, performance metrics and scientific calculation audit remain open. Do not report demo latency or accessibility outcomes until measured.
+
 Smoke tests executed during Phase 1 (2026-12-17) on the target hardware (Ryzen 3 5300U, ~1.4 GB free RAM at test time, CPU-only). **All results below were actually executed** — nothing fabricated. Phase 2 results are in §5–§7.
 
 ## 1. Test matrix — results

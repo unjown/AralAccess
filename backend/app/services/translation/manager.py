@@ -7,6 +7,7 @@ from app.core.config import get_settings
 from app.core.languages import normalize_language_code
 from app.services.translation.cache import TranslationCache
 from app.services.translation.provider import TranslationProvider, get_translation_provider
+from app.services.translation.science_glossary import refine_scientific_translation
 
 
 @dataclass
@@ -28,6 +29,7 @@ class TranslationManager:
         settings = get_settings()
         self._cache = TranslationCache(settings.translation_cache_size)
         self._timeout = settings.translation_timeout_seconds
+        self._cold_timeout = settings.translation_cold_timeout_seconds
         self._max_concurrency = settings.translation_max_concurrency
         self._semaphore: Optional[asyncio.Semaphore] = None
         self._semaphore_loop: Optional[asyncio.AbstractEventLoop] = None
@@ -86,11 +88,12 @@ class TranslationManager:
             )
 
         started = time.monotonic()
+        timeout = self._timeout if getattr(provider, "is_warm", True) else self._cold_timeout
         try:
             async with self._get_semaphore():
                 translated = await asyncio.wait_for(
                     asyncio.to_thread(provider.translate, text, source_code, target_code),
-                    timeout=self._timeout,
+                    timeout=timeout,
                 )
         except asyncio.TimeoutError:
             return TranslationOutcome(
@@ -98,7 +101,7 @@ class TranslationManager:
                 provider=provider.name,
                 provider_type=provider.provider_type,
                 code="translation_timeout",
-                message=f"Translation timed out after {self._timeout:.0f} s.",
+                message=f"Translation timed out after {timeout:.0f} s.",
             )
         except Exception as exc:
             return TranslationOutcome(
@@ -119,6 +122,8 @@ class TranslationManager:
                 code="translation_error",
                 message="Provider returned an empty translation.",
             )
+        if provider.name == "argos":
+            translated = refine_scientific_translation(text, translated, source_code, target_code)
         self._cache.set(provider.name, source_code, target_code, text, translated)
         return TranslationOutcome(
             status="complete",

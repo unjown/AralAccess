@@ -1,5 +1,7 @@
 # REQUIREMENTS
 
+Phase 3 implementation status as of 2026-12-17: application navigation and backend-connected prototype exist, but the full requirements below are not yet met. In particular, mathematical functions and sorting interaction, mobile/browser scenario testing, and visual question workflow verification remain open.
+
 ## 1. Product overview
 
 AralAccess is an accessible classroom companion for deaf, hard-of-hearing and non-speaking students, as well as students experiencing language barriers. The flagship feature is **Live Visual Communication (LVC)**.

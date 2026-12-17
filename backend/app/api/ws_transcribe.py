@@ -42,6 +42,9 @@ async def ws_transcribe(websocket: WebSocket) -> None:
             text = message.get("text")
             if text is not None:
                 await session.handle_text(text)
+                if session.state == "stopped":
+                    await runner
+                    break
     except WebSocketDisconnect:
         pass
     except Exception:

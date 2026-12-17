@@ -403,7 +403,7 @@ class LiveTranscriptionSession:
             # The worker exits on its own within one poll cycle; never block
             # shutdown on an idle worker (avoids cancellation races on disconnect).
             return
-        drain_timeout = self._settings.translation_timeout_seconds * 2
+        drain_timeout = max(self._settings.translation_timeout_seconds, self._settings.translation_cold_timeout_seconds) * 2
         try:
             await asyncio.wait_for(self._worker_task, timeout=drain_timeout)
         except asyncio.TimeoutError:

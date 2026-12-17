@@ -1,5 +1,7 @@
 # DEPENDENCIES
 
+Phase 3 note (2026-12-17): the frontend currently uses React, TypeScript, Vite and Tailwind. JSXGraph and math.js remain installed but are not used by the current visualizers; diagrams are SVG. No new models were downloaded.
+
 Phase 1 verified dependency set, extended in Phase 2 (python-multipart). Install commands at the bottom. Nothing here requires Docker, CUDA, Redis or PostgreSQL. No new heavy dependencies were added in Phase 2 — the backend runs on the existing stack plus the Python standard library (sqlite3, asyncio, threading).
 
 ## 1. Backend (Python 3.11.9, `backend\.venv`)

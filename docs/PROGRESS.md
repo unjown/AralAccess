@@ -1,5 +1,23 @@
 # PROGRESS
 
+## Classroom integration refinement — 2026-12-17
+
+- Reworked Listen as a compact caption workspace with paired original/translated segments, timestamps, source selection, recording controls and a concept panel. Manual text and file upload appear only when chosen.
+- Added user-authorized browser tab audio through `getDisplayMedia`. The app verifies an audio track and streams mono PCM16 to the existing WebSocket. The video track is retained only for the browser sharing lifecycle; it is never rendered, recorded or transmitted by AralAccess. Pause, stop, ended sharing and disconnect clean up media resources.
+- Reorganized Speak into stable AAC groups, a message composer, explicit approval actions, a large-text display and recent-message list. Ask now uses the existing SSE assistant endpoint with cancel/retry and transcript references. Lessons has search, structured transcripts, export and confirmed delete. Visualize uses a simulation-first desktop/mobile layout.
+- Added a conservative scientific glossary after local Argos translation. Eight actual source/Argos/refined examples are in `SCIENTIFIC_TRANSLATION_EXAMPLES.json`; this improves the tested electrical, projectile, function and sorting wording without changing original captions. It is not a general translation quality guarantee.
+- Verification in this turn: backend **98 passed** in 61.17 s; frontend build and lint passed; four visualizer regression tests passed. The prior recorded-audio WebSocket benchmark received three finalized captions and three completed translations with matching segment ids (see TESTING.md).
+- Browser tab automation was unavailable (`browser access host is unavailable`); automatic approval review also rejected switching from the current signed-in Oracle Cloud page to the existing AralAccess tab because the target was considered uncertain. No cloud action was taken. Tab capture, physical microphone use, visual layout, text-to-speech and the YouTube flagship scenario remain manual acceptance tests.
+
+## Phase 3 checkpoint — 2026-12-17
+
+- Implemented a connected React shell with five destinations, mobile navigation, themes, text sizing and caption controls.
+- Wired backend language/catalog discovery, WebSocket PCM microphone capture, live captions, translation updates, concept suggestions, text/file fallback, question suggestions with explicit approval, AAC vocabulary, assistant chat, and saved lesson browsing/export/deletion.
+- Added initial SVG representations for five required visualization entries. Ohm, projectile and Newton values calculate locally; mathematical functions and sorting are still static diagrams and do not meet the required interaction contract. The visualization parameter control currently needs enum handling and stronger validation.
+- Backend startup and /ready succeeded with Whisper base, SQLite and Argos ready. /languages returned en/tl targets. No backend code was changed.
+- Verification: 90 unit tests passed; full suite 93 passed, one real WebSocket/Argos translation integration test failed. Frontend build passed. Frontend lint reported hook warnings. Classroom microphone, mobile accessibility, latency and resource measurements were not performed.
+- Phase 3 is incomplete. See KNOWN_LIMITATIONS.md and DEMO_GUIDE.md.
+
 ## Phase 2 — Backend Implementation and Integration — COMPLETE (2026-12-17)
 
 ### Completed tasks

@@ -1,0 +1,471 @@
+:root{
+    --paper: #f6f5ef;
+    --surface: #fffefa;
+    --ink: #203329;
+    --green: #1f6f4c;
+    --line: #ccd9ce;
+}
+.app{
+    background: var(--paper);
+    color: var(--ink);
+}
+.app.dark{
+    --paper: #18231d;
+    --surface: #25352b;
+    --ink: #f1f4ed;
+    --line: #54715c;
+}
+header{
+    padding-top: .6rem;
+    padding-bottom: .6rem;
+}
+header strong{
+    font-size: 1.15rem;
+}
+nav{
+    max-width: 1280px;
+    padding: .45rem .8rem;
+    gap: .2rem;
+}
+nav button{
+    padding: .45rem .7rem;
+    min-height: 44px;
+}
+main{
+    max-width: 1280px;
+    padding: .7rem 1rem 5rem;
+}
+h1{
+    font-size: clamp(1.65rem, 3vw, 2.15rem);
+    letter-spacing: -.04em;
+    line-height: 1.15;
+}
+h2{
+    font-size: 1.05rem;
+    margin: .2rem 0 .6rem;
+}
+h3{
+    font-size: .92rem;
+    margin: .9rem 0 .4rem;
+}
+p{
+    margin: .35rem 0 .65rem;
+}
+label{
+    margin: .35rem 0;
+}
+input, select, textarea{
+    padding: .5rem .65rem;
+    margin-top: .25rem;
+    min-height: 44px;
+}
+textarea{
+    min-height: 72px;
+}
+button{
+    padding: .5rem .75rem;
+}
+.screenHeading{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    margin: .25rem 0 .7rem;
+}
+.status{
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: .2rem .65rem;
+    font-size: .78rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+.actions, .chips{
+    gap: .4rem;
+    margin: .45rem 0;
+}
+.controls{
+    gap: .65rem;
+    margin: .4rem 0;
+}
+.controls label{
+    min-width: 130px;
+}
+.panel{
+    background: var(--surface);
+    border-color: var(--line);
+    margin: .7rem 0;
+    padding: .85rem;
+}
+.empty, .muted{
+    color: #657468;
+    font-size: .88rem;
+}
+.dark .empty, .dark .muted{
+    color: #b9c8bc;
+}
+.srOnly{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.listenToolbar{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .6rem;
+    align-items: end;
+}
+.recordBar{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem 1rem;
+    padding: .5rem .7rem;
+    margin: .65rem 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.recordBar .actions{
+    margin: 0;
+}
+.recordBar p{
+    width: 100%;
+    margin: 0;
+    color: #586b5d;
+    font-size: .82rem;
+}
+.dark .recordBar p{
+    color: #becdc0;
+}
+.recordBar label{
+    flex: 1;
+    min-width: 220px;
+}
+.recordBar textarea{
+    min-height: 58px;
+}
+.listenGrid{
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(230px, .9fr);
+    align-items: start;
+    gap: .75rem;
+}
+.captionPanel, .conceptPanel, .composerPanel, .lessonDetail{
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: .8rem;
+}
+.panelHeading{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.panelHeading small{
+    color: #657468;
+}
+.captionFeed{
+    max-height: 540px;
+    min-height: 280px;
+    overflow: auto;
+}
+.captionSegment{
+    border-top: 1px solid var(--line);
+    padding: .55rem 0;
+}
+.captionSegment time, .lessonTranscript time{
+    color: #607265;
+    font-size: .68em;
+    font-weight: 700;
+}
+.captionSegment p, .lessonTranscript p{
+    margin: .15rem 0;
+    line-height: 1.4;
+}
+.captionSegment .translation{
+    padding-left: .65rem;
+    border-left: 3px solid #72ad87;
+}
+.conceptPanel .primary{
+    width: 100%;
+}
+.speakLayout{
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+    gap: .8rem;
+    align-items: start;
+}
+.speakOptions{
+    display: flex;
+    align-items: end;
+    gap: .7rem;
+    margin-bottom: .6rem;
+}
+.speakOptions label{
+    width: min(220px, 55vw);
+    margin: 0;
+}
+.speakOptions .muted{
+    padding-bottom: .65rem;
+}
+.vocabularyGroups{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+}
+.vocabularyGroup{
+    border-top: 2px solid var(--line);
+    padding-top: .45rem;
+}
+.vocabularyGroup .chips{
+    margin: 0;
+}
+.composerPanel{
+    position: sticky;
+    top: .5rem;
+}
+.composerPanel textarea{
+    min-height: 110px;
+}
+.questionPrompts{
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+.questionPrompts h3{
+    width: 100%;
+}
+.recentList{
+    max-height: 140px;
+    overflow: auto;
+}
+.recentList button{
+    width: 100%;
+    text-align: left;
+    margin-bottom: .3rem;
+}
+.displayOverlay{
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 2rem;
+}
+.displayOverlay p{
+    max-width: 1000px;
+    font-size: clamp(2rem, 7vw, 5rem);
+    font-weight: 750;
+    text-align: center;
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+}
+.closeDisplay{
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+}
+.visualizeScreen > label{
+    max-width: 360px;
+}
+.vizWorkspace{
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(310px, .9fr);
+    gap: .8rem;
+    align-items: start;
+}
+.simulationPane, .vizSide{
+    min-width: 0;
+}
+.simulationPane .diagram{
+    margin: 0 0 .5rem;
+    padding: .7rem;
+    background: #eaf2e9;
+}
+.dark .simulationPane .diagram{
+    background: #223d2e;
+}
+.simulationPane .diagram svg{
+    max-height: 360px;
+}
+.simulationPane .formula{
+    font-size: 1rem;
+    margin: .35rem 0;
+}
+.simulationPane .chips{
+    margin-top: .35rem;
+}
+.vizSide{
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: .75rem;
+    background: var(--surface);
+}
+.vizSide .controls{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vizSide .controls label{
+    min-width: 0;
+}
+.questionBuilder{
+    border-top: 1px solid var(--line);
+    padding-top: .65rem;
+    margin-top: .85rem;
+}
+.questionBuilder textarea{
+    min-height: 72px;
+}
+.questionBuilder .wide{
+    margin: .25rem 0;
+    text-align: left;
+}
+.askSuggestions{
+    display: flex;
+    gap: .35rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: .6rem;
+}
+.askSuggestions span{
+    font-size: .8rem;
+    font-weight: 700;
+    color: #607265;
+}
+.conversation{
+    height: min(58vh, 520px);
+    min-height: 300px;
+    overflow: auto;
+    padding: .5rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.chatMessage{
+    max-width: 82%;
+    padding: .5rem .7rem;
+    margin: .4rem 0;
+    border-radius: 10px;
+    background: #eaf2e9;
+}
+.dark .chatMessage{
+    background: #304839;
+}
+.chatMessage.userMessage{
+    margin-left: auto;
+    background: #f1ebdd;
+}
+.dark .chatMessage.userMessage{
+    background: #394338;
+}
+.chatMessage p{
+    white-space: pre-wrap;
+}
+.chatComposer{
+    display: flex;
+    align-items: end;
+    gap: .4rem;
+    margin-top: .5rem;
+}
+.chatComposer textarea{
+    flex: 1;
+    min-height: 60px;
+}
+.lessonsLayout{
+    display: grid;
+    grid-template-columns: minmax(280px, .9fr) minmax(0, 1.5fr);
+    gap: .75rem;
+}
+.lessonEntry{
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    border-bottom: 1px solid var(--line);
+    padding: .4rem 0;
+}
+.lessonEntry > button:first-child{
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    border: 0;
+    background: transparent;
+}
+.lessonEntry strong, .lessonEntry small{
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lessonEntry small{
+    color: #64776a;
+}
+.selectedLesson{
+    background: #e7f2e9;
+}
+.textDanger{
+    color: #9b3d2d;
+}
+.lessonTranscript{
+    max-height: 450px;
+    overflow: auto;
+}
+.lessonTranscript article{
+    padding: .45rem 0;
+    border-bottom: 1px solid var(--line);
+}
+@media(max-width: 800px){
+    .listenGrid, .speakLayout, .vizWorkspace, .lessonsLayout{
+        grid-template-columns: 1fr;
+    }
+    .composerPanel{
+        position: static;
+    }
+    .listenToolbar{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media(max-width: 650px){
+    main{
+        padding: .55rem .7rem 5.2rem;
+    }
+    nav{
+        padding: .3rem;
+    }
+    nav button{
+        font-size: .78rem;
+        padding: .35rem .1rem;
+    }
+    .listenToolbar{
+        grid-template-columns: 1fr 1fr;
+    }
+    .listenToolbar label:first-child{
+        grid-column: 1 / -1;
+    }
+    .vocabularyGroups{
+        grid-template-columns: 1fr;
+    }
+    .chatMessage{
+        max-width: 94%;
+    }
+    .chatComposer{
+        flex-wrap: wrap;
+    }
+    .chatComposer textarea{
+        flex-basis: 100%;
+    }
+    .vizSide .controls{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

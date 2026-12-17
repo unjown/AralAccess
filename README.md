@@ -15,9 +15,7 @@ Flagship feature — **Live Visual Communication (LVC)**:
 
 ## Status
 
-**Phase 2 complete** — the full functional backend is implemented and tested: live WebSocket speech recognition (faster-whisper), async live translation (Argos local / NVIDIA cloud), shared lecture context, bilingual concept detection, visualization registry with validation, Visual Question Builder, AAC vocabulary, lesson-aware assistant (chat + SSE streaming), SQLite persistence, session/history/export endpoints, and development text/file transcription paths. **94/94 tests pass** (90 unit + 4 real-model integration) plus real-server verification. See [docs/PROGRESS.md](docs/PROGRESS.md), [docs/TESTING.md](docs/TESTING.md) and the wire contracts in [docs/CONTRACTS.md](docs/CONTRACTS.md).
-
-**Phase 3 (frontend) is next** — the backend is stable; no backend changes are expected. The Phase 3 handoff for Codex is at the top of [docs/PROGRESS.md](docs/PROGRESS.md).
+The five visualizers are interactive, local Argos translation delivers completed live events, and the frontend now includes a compact classroom layout and browser tab audio capture. The full backend suite passed 98 tests and the frontend build/lint passed in the latest completed run. **Real browser tab sharing, physical microphone input and the full YouTube demonstration are still unverified** because the browser automation host was unavailable. See [docs/PROGRESS.md](docs/PROGRESS.md), [docs/TESTING.md](docs/TESTING.md), and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 ## Technology stack
 
@@ -44,7 +42,7 @@ uvicorn app.main:app --port 8000
 
 Health check: `curl http://127.0.0.1:8000/health`; readiness (wait for this before using the live pipeline): `curl http://127.0.0.1:8000/ready`. Interactive API docs: `http://127.0.0.1:8000/docs`.
 
-Tests: `python -m pytest` (94 tests), `python -m pytest -m "not integration"` (unit only, no network), `python -m pytest -m integration` (real models).
+Tests: `python -m pytest` (latest completed run: 98 passed), `python -m pytest -m "not integration"` (unit only), `python -m pytest -m integration` (real models).
 
 Copy `.env.example` to `.env` and set `NVIDIA_API_KEY` for LLM features (assistant, LLM question augmentation, cloud translation). The backend is fully functional offline without it (Argos local translation, template questions, deterministic concepts).
 
@@ -64,7 +62,7 @@ See [docs/TESTING.md](docs/TESTING.md) for exact commands (sample generation, tr
 
 ```
 AralAccess/
-    frontend/          React + TS + Vite app (features: listen, speak, visualize, ask, lessons) — Phase 3
+    frontend/          React + TS + Vite app (Listen, Speak, Visualize, Ask, Lessons)
     backend/
         app/
             api/       routes (meta), ws_transcribe, sessions, learning
@@ -74,7 +72,7 @@ AralAccess/
                        communication (questions + AAC), context (rolling store), assistant, language
             models/    events (WS) + schemas (REST) contract models
             storage/   SQLite database + repository
-        tests/         94 tests (unit + integration)
+        tests/         backend unit + real-model integration tests
     models/            downloaded AI models (gitignored)
     scripts/           smoke-test and utility scripts
     docs/              requirements, architecture, contracts, dependencies, progress, testing

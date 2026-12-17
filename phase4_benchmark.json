@@ -1,0 +1,45 @@
+{
+  "audioDurationSeconds": 16.246575963718822,
+  "finalCount": 3,
+  "translationCount": 3,
+  "translationFailureCount": 0,
+  "captionDelayFromSegmentEndSeconds": [
+    5.886,
+    5.745,
+    5.839
+  ],
+  "translationDelayFromCaptionSeconds": [
+    0.328,
+    0.969,
+    0.297
+  ],
+  "pairedIds": [
+    "405b00d9fb9c4490a9646b55d56e550e",
+    "932db40a7bb84a6da3e5a4e47e1f83e2",
+    "a59926011eed41de851f8b93a28e65f6"
+  ],
+  "conceptIds": [
+    "ohms_law"
+  ],
+  "receivedEventTypes": [
+    "transcript.partial",
+    "transcript.partial",
+    "transcript.partial",
+    "transcript.partial",
+    "transcript.final",
+    "concept.detected",
+    "transcript.partial",
+    "translation.final",
+    "transcript.partial",
+    "transcript.final",
+    "transcript.partial",
+    "translation.final",
+    "transcript.final",
+    "stopped",
+    "translation.final",
+    "transcript.partial"
+  ],
+  "backendPeakRssMiB": 1038.9,
+  "backendCpuSeconds": 79.25,
+  "wallSeconds": 23.55
+}
