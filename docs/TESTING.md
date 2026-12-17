@@ -1,6 +1,6 @@
 # TESTING
 
-Smoke tests executed during Phase 1 (2026-12-17) on the target hardware (Ryzen 3 5300U, ~1.4 GB free RAM at test time, CPU-only). **All results below were actually executed** — nothing fabricated.
+Smoke tests executed during Phase 1 (2026-12-17) on the target hardware (Ryzen 3 5300U, ~1.4 GB free RAM at test time, CPU-only). **All results below were actually executed** — nothing fabricated. Phase 2 results are in §5–§7.
 
 ## 1. Test matrix — results
 
@@ -41,17 +41,7 @@ Smoke tests executed during Phase 1 (2026-12-17) on the target hardware (Ryzen 3
 
 **Selected: Whisper `base` INT8 primary, `tiny` fallback (low-RAM mode).** Small not needed (policy: benchmark Base before considering Small — base is sufficient). Medium+ forbidden without approval.
 
-## 3. Manual tests (require a human — pending)
-
-### 3.1 Live microphone capture
-1. Windows sound settings → confirm Realtek HD Audio microphone is default input and not muted.
-2. Phase 2 will wire mic → AudioWorklet → `/ws/transcribe`. Until then, verify device in `Settings → Sound → Input` and speak-check with the Windows Voice Recorder.
-3. Recorded devices on this machine: AMD Streaming, AMD HD Audio, Realtek HD Audio (mic path), VB-Audio Virtual Cable.
-
-### 3.2 Browser TTS (Filipino limitation)
-- Windows speechSynthesis exposes **en-US only** (Microsoft David Desktop, Microsoft Zira Desktop). **No Filipino voice exists** on this machine/browser.
-- Fallback strategy: display Filipino text on screen; optionally read aloud with an English voice (pronunciation of Tagalog by an en-US voice is imperfect but intelligible).
-- Piper1-gpl (GPL-3.0) remains the documented offline upgrade path; no Filipino Piper voice expected either.
+## 3. (moved) Manual tests → §7
 
 ## 4. How to re-run everything
 
@@ -69,3 +59,65 @@ cd frontend && npm run build
 ```
 
 Note: `transcribe_sample.py` prints RAM/latency per run; `NVIDIA_API_KEY` must be set (it is, at user level).
+
+## 5. Phase 2 backend test suite (2026-12-17)
+
+Run from `backend\` with the venv activated (`.venv\Scripts\activate`):
+
+```bat
+python -m pytest -q                      :: everything (unit + integration)
+python -m pytest -m "not integration"    :: unit tests only (no network, stubbed models)
+python -m pytest -m integration          :: real-model tests only
+```
+
+**Result: 94 passed in 56.22 s** (90 unit ≈ 13–17 s; 4 integration ≈ 48 s). No skips on this machine (NVIDIA key present).
+
+### Mocked vs. real separation (explicit)
+
+- **Unit tests (90)** — no network, no heavy models: transcription engine stubbed via a `ScriptedEngine` (canned segments), translation via `StubTranslationProvider` (injectable delay/failure), LLM paths disabled by an autouse fixture even when `NVIDIA_API_KEY` is present. They cover: startup/lifespan, config defaults + env override, `/health`/`/ready`/`/providers`/`/languages` shapes, WS protocol (ready/ping/start/started, pause/resume/stop, invalid_state, bad sampleRateHz, unknown_message_type, invalid_json), full WS pipeline (partial → final → concept.detected → translation.final → stopped), translation timeout + provider error + cache hit + source==target skip, model-load failure → `model_unavailable`, disconnect cleanup, persistence + context updates, concept detection (EN/FIL/Taglish examples, hysteresis weak-block/strong-switch/stale-switch), visualization schema (catalog completeness, bilingual labels, defaults, strict 422 validation, coercion), question builder (templates EN/FIL/Taglish, intent aliases, custom, all 5 concepts, non-persistence), AAC vocabulary (categories, labels, enrichment, keyword filter), sessions CRUD + 404 + reset + export + save question/viz, transcripts pagination, transcribe file/text paths (translation, auto-detect, 413 size cap, 422 empty), error envelope.
+- **Integration tests (4, marker `integration`)** — real models, real audio:
+    1. **Live WS pipeline** — feeds `scripts/samples/english_sample.wav` (22050 Hz mono PCM16, 16.25 s, Ohm's-law speech) through `/ws/transcribe` declaring `sampleRateHz: 22050` (exercises resampling): asserts finals exist with English words, `translationStatus: pending` on finals, `ohms_law` concept detected, `translation.final` via local Argos.
+    2. **Real Argos en→tl** via `POST /api/transcribe/text`.
+    3. **Real NVIDIA questions** (custom intent; skipif no key).
+    4. **Whisper on-demand load** through the service.
+
+### Measured during Phase 2 testing (real, not estimated)
+
+- Whisper base window transcription: fits the 0.25 s tick loop on 8 s windows (RTF well under 1 on this CPU); model load 2.3 s warm.
+- Argos warm translation: 187–2140 ms per final segment; **cold first call ~13 s** (sentencizer init) → `TRANSLATION_TIMEOUT_SECONDS` default set to 15 s and startup warmup absorbs it.
+- Live-WS manual run on the sample: 5 finals ("Good morning class.", "…learn about OMSLA." [Whisper base mishears "Ohm's law"], "Voltage equals current times resistance.", …), `concept.detected` ohms_law 0.95, 2 partials.
+- Real-server REST: `/api/transcribe/text` on an Ohm's-law sentence → auto-detected `en`, Argos translation "Magandang klase sa umaga. Sa ngayon ay malalaman natin ang tungkol sa batas ni Ohm. Katumbas ang Voltage ng kasalukuyang panahon ng resistansiya." (known OPUS-MT context error "current"→"kasalukuyang panahon"), concept `ohms_law`. `/api/questions` ohms-law/resistor/what_if/tl → "Anong nangyayari sa koryente kapag tumaas ang resistance?" (3 template suggestions).
+
+### Known quality caveats (do not over-claim)
+
+- These tests verify **pipeline correctness**, not model quality. Translation accuracy and real-time mic performance are not benchmarked here beyond the numbers above.
+- Whisper base mishears "Ohm's law" in the TTS-generated sample ("OMSLA"/"omes law"); live human speech is expected to be cleaner but is untested (needs a human, §7.1).
+- Argos retains its Phase 1 context errors; NVIDIA provider is the quality path when internet is available.
+
+## 6. Phase 2 real-server verification (2026-12-17)
+
+`uvicorn app.main:app --port 8123` from `backend\` — **PASS**:
+
+| Check | Result |
+| --- | --- |
+| Startup + lifespan | PASS — "Application startup complete"; background warmup logged "Whisper model base ready in 2.3s." then "Translation provider argos warmed up." (~17 s after start) |
+| `GET /health` | PASS — 200 `{"status":"ok","service":"AralAccess","version":"0.1.0"}` |
+| `GET /ready` | PASS — 200 `{"status":"ready","checks":[transcription ok "whisper base loaded", database ok, translation ok "argos"]}` |
+| `GET /providers` | PASS — transcription faster-whisper local ready (base/cpu/int8); translation argos local ready; llm nvidia cloud ready (key configured) |
+| `GET /languages` | PASS — 101 sources (auto + 100 Whisper codes), targets `tl,en`, default `tl`, provider `argos`, both providers listed with installed pairs |
+| `GET /api/visualizations` | PASS — 5 definitions: ohms-law, projectile-motion, newtons-laws, math-functions, sorting-algorithms |
+| `POST /api/transcribe/text` | PASS — auto-detect en, real Argos tl translation, ohms_law concept, `mode: text_input` note |
+| `POST /api/questions` | PASS — template TL suggestion, 3 options, `source: template` |
+| Shutdown | PASS — clean (process stopped; no errors on exit) |
+
+## 7. Manual tests (require a human — still pending)
+
+### 7.1 Live microphone capture
+1. Windows sound settings → confirm Realtek HD Audio microphone is default input and not muted.
+2. Phase 3 wires mic → AudioWorklet → `/ws/transcribe`. Until then, verify device in `Settings → Sound → Input` and speak-check with the Windows Voice Recorder. Backend-side, a manual WS client can feed any PCM16 source (the integration test does exactly this with a wav file).
+3. Recorded devices on this machine: AMD Streaming, AMD HD Audio, Realtek HD Audio (mic path), VB-Audio Virtual Cable.
+
+### 7.2 Browser TTS (Filipino limitation)
+- Windows speechSynthesis exposes **en-US only** (Microsoft David Desktop, Microsoft Zira Desktop). **No Filipino voice exists** on this machine/browser.
+- Fallback strategy: display Filipino text on screen; optionally read aloud with an English voice (pronunciation of Tagalog by an en-US voice is imperfect but intelligible).
+- Piper1-gpl (GPL-3.0) remains the documented offline upgrade path; no Filipino Piper voice expected either.

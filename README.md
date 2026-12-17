@@ -15,7 +15,9 @@ Flagship feature — **Live Visual Communication (LVC)**:
 
 ## Status
 
-**Phase 1 complete** — environment inspected, technologies selected and verified, project scaffolded, contracts documented, smoke tests executed and recorded. See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/TESTING.md](docs/TESTING.md).
+**Phase 2 complete** — the full functional backend is implemented and tested: live WebSocket speech recognition (faster-whisper), async live translation (Argos local / NVIDIA cloud), shared lecture context, bilingual concept detection, visualization registry with validation, Visual Question Builder, AAC vocabulary, lesson-aware assistant (chat + SSE streaming), SQLite persistence, session/history/export endpoints, and development text/file transcription paths. **94/94 tests pass** (90 unit + 4 real-model integration) plus real-server verification. See [docs/PROGRESS.md](docs/PROGRESS.md), [docs/TESTING.md](docs/TESTING.md) and the wire contracts in [docs/CONTRACTS.md](docs/CONTRACTS.md).
+
+**Phase 3 (frontend) is next** — the backend is stable; no backend changes are expected. The Phase 3 handoff for Codex is at the top of [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Technology stack
 
@@ -40,9 +42,11 @@ cd backend
 uvicorn app.main:app --port 8000
 ```
 
-Health check: `curl http://127.0.0.1:8000/health`. Tests: `python -m pytest`.
+Health check: `curl http://127.0.0.1:8000/health`; readiness (wait for this before using the live pipeline): `curl http://127.0.0.1:8000/ready`. Interactive API docs: `http://127.0.0.1:8000/docs`.
 
-Copy `.env.example` to `.env` and set `NVIDIA_API_KEY` for LLM/NVIDIA-translation features.
+Tests: `python -m pytest` (94 tests), `python -m pytest -m "not integration"` (unit only, no network), `python -m pytest -m integration` (real models).
+
+Copy `.env.example` to `.env` and set `NVIDIA_API_KEY` for LLM features (assistant, LLM question augmentation, cloud translation). The backend is fully functional offline without it (Argos local translation, template questions, deterministic concepts).
 
 ### Frontend
 
@@ -60,15 +64,17 @@ See [docs/TESTING.md](docs/TESTING.md) for exact commands (sample generation, tr
 
 ```
 AralAccess/
-    frontend/          React + TS + Vite app (features: listen, speak, visualize, ask, lessons)
+    frontend/          React + TS + Vite app (features: listen, speak, visualize, ask, lessons) — Phase 3
     backend/
         app/
-            api/       HTTP + WebSocket routes
-            core/      settings/config
-            services/  transcription, translation, context*, concepts*, communication*, visualization*, assistant*
-            models/    Pydantic contract models
-            storage/   persistence (* Phase 2 placeholders)
-        tests/
+            api/       routes (meta), ws_transcribe, sessions, learning
+            core/      config, errors, languages, logging
+            services/  transcription (engine + live stream), translation (providers + manager + cache),
+                       concepts (dictionary + detector), visualization (registry),
+                       communication (questions + AAC), context (rolling store), assistant, language
+            models/    events (WS) + schemas (REST) contract models
+            storage/   SQLite database + repository
+        tests/         94 tests (unit + integration)
     models/            downloaded AI models (gitignored)
     scripts/           smoke-test and utility scripts
     docs/              requirements, architecture, contracts, dependencies, progress, testing

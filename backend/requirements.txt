@@ -11,6 +11,7 @@ python-dotenv==1.2.4
 psutil==7.2.2
 gtts==2.5.4
 httpx==0.29.0
+python-multipart==0.0.34
 pytest==9.2.0
 # Spacy multilingual sentencizer used by argostranslate (ARGOS_CHUNK_TYPE=SPACY path).
 xx-sent-ud-sm==3.8.0

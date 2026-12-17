@@ -21,6 +21,11 @@ models/
 .env.*
 !.env.example
 
+# Runtime database (SQLite, created on first run)
+backend/app/storage/*.db
+backend/app/storage/*.db-wal
+backend/app/storage/*.db-shm
+
 # Editor / OS
 .DS_Store
 Thumbs.db

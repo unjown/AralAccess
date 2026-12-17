@@ -1,6 +1,6 @@
 # DEPENDENCIES
 
-Phase 1 verified dependency set. Install commands at the bottom. Nothing here requires Docker, CUDA, Redis or PostgreSQL.
+Phase 1 verified dependency set, extended in Phase 2 (python-multipart). Install commands at the bottom. Nothing here requires Docker, CUDA, Redis or PostgreSQL. No new heavy dependencies were added in Phase 2 — the backend runs on the existing stack plus the Python standard library (sqlite3, asyncio, threading).
 
 ## 1. Backend (Python 3.11.9, `backend\.venv`)
 
@@ -19,6 +19,7 @@ Phase 1 verified dependency set. Install commands at the bottom. Nothing here re
 | psutil | 7.2.2 | RAM/latency measurement in smoke scripts | BSD-3-Clause |
 | gtts | 2.5.4 | Filipino sample generation (scripts only) | MIT |
 | httpx | 0.29.0 | TestClient / HTTP | BSD-3-Clause |
+| python-multipart | 0.0.34 | Multipart form parsing for `POST /api/transcribe/file` (Phase 2) | MIT |
 | pytest | 9.2.0 | Backend tests | MIT |
 | xx-sent-ud-sm | 3.8.0 | Spacy multilingual sentencizer required by the Argos SPACY chunk path | MIT (spacy model package) |
 

@@ -45,18 +45,24 @@
     - `lessons` — transcript history and lesson review.
 - Scientific calculations and visualization rendering happen **in the browser** (per resource-optimization policy).
 
-## 3. Backend architecture
+## 3. Backend architecture (implemented in Phase 2)
 
-- **Stack:** Python 3.11.9 venv, FastAPI, WebSocket, Pydantic v2, faster-whisper, argostranslate, openai SDK (for NVIDIA API).
+- **Stack:** Python 3.11.9 venv, FastAPI, WebSocket, Pydantic v2, faster-whisper, argostranslate, openai SDK (for NVIDIA API), SQLite (stdlib `sqlite3`, WAL).
 - **Layout:**
-    - `app/api/routes.py` — `/health` + `/ws/transcribe` skeleton (Phase 1).
-    - `app/core/config.py` — `Settings` (pydantic-settings; reads `.env` and OS env; `NVIDIA_API_KEY` never leaves backend).
-    - `app/services/transcription/engine.py` — lazy `TranscriptionService` wrapping faster-whisper (CPU, INT8, `vad_filter=True`, models under `models/`).
-    - `app/services/translation/provider.py` — `TranslationProvider` ABC with `ArgosTranslationProvider` (offline default) and `NvidiaLlmTranslationProvider` (internet, Taglish-aware). Swappable via `TRANSLATION_PROVIDER`.
-    - `app/services/{context,concepts,communication,visualization,assistant}` — Phase 2 placeholders (docstring-only `__init__.py`).
-    - `app/models/events.py` — Pydantic contract models; wire format uses camelCase aliases.
-    - `app/storage/` — SQLite when persistence is needed (Phase 2+).
-- **No Docker, Redis, PostgreSQL, CUDA.** Single-process uvicorn.
+    - `app/main.py` — app factory, lifespan (logging, DB init, background model warmup), CORS, error handlers, router wiring.
+    - `app/core/` — `config.py` (`Settings`, pydantic-settings; reads `.env` + OS env; `NVIDIA_API_KEY` never leaves backend), `errors.py` (`AppError` hierarchy → `{error:{code,message,details}}` envelope), `languages.py` (code normalization, `fil`→`tl` alias), `logging_config.py`.
+    - `app/api/` — `routes.py` (meta: `/health`, `/ready`, `/providers`, `/languages`), `ws_transcribe.py` (WS endpoint), `sessions.py` (sessions, context, transcripts), `learning.py` (concepts, visualizations, questions, AAC, assistant, transcribe file/text test paths).
+    - `app/services/transcription/` — `engine.py` (lazy `TranscriptionService`: file + window transcription, thread locks, state tracking) and `stream.py` (`LiveTranscriptionSession`: PCM16 buffering, watermark/overlap windows, partial/final emission, pause/resume, translation worker queue, concept hookups).
+    - `app/services/translation/` — `provider.py` (`TranslationProvider` ABC; `ArgosTranslationProvider` offline default + warmup; `NvidiaLlmTranslationProvider` cloud; installed-pair scanning without heavy import), `manager.py` (async translate with timeout, LRU cache, never raises), `cache.py`.
+    - `app/services/concepts/` — `dictionary.py` (8 bilingual concepts, EN+TL keywords) and `detector.py` (hysteresis state machine + throttled optional NVIDIA classifier).
+    - `app/services/visualization/registry.py` — 5 typed visualization definitions (params/elements/terminology, EN+TL), strict validation + LLM-safe coercion.
+    - `app/services/communication/` — `questions.py` (concept×intent deterministic templates EN/FIL + optional LLM augmentation) and `aac.py` (categorized vocabulary builder).
+    - `app/services/context/store.py` — bounded rolling lecture context singleton (60 segments; LLM prompts use last 12 / ≤4000 chars).
+    - `app/services/assistant/service.py` — system prompt, untrusted-content wrapping, chat + SSE streaming.
+    - `app/services/language/detection.py` — Whisper language codes + deterministic marker-word heuristic.
+    - `app/models/` — `events.py` (WS contract models), `schemas.py` (REST contract models); camelCase aliases throughout.
+    - `app/storage/` — `database.py` (SQLite WAL schema) + `repository.py` (lectures, transcript_segments, concepts, questions, visualizations). **No raw audio stored.**
+- **No Docker, Redis, PostgreSQL, CUDA.** Single-process uvicorn; one Whisper model at a time (transcription serialized by a threading lock).
 
 ## 4. Technology selection rationale (verified in Phase 1)
 
@@ -90,14 +96,15 @@
 - Piper1-gpl (GPL-3.0, local neural TTS) documented as offline fallback; not integrated.
 - AAC: lightweight custom communication grid in frontend. cboard (React, symbol boards, 50+ languages) and AsTeRICS Grid used as **reference implementations only** — full platforms too heavy to import.
 
-## 5. Streaming pipeline design (Phase 2 target)
+## 5. Streaming pipeline design (implemented in Phase 2)
 
-1. Frontend captures mic via AudioWorklet → PCM16 LE mono 16 kHz frames (~250 ms each) → binary WebSocket frames.
-2. Backend buffers frames; VAD (Silero) detects speech start/stop → emits `vad.speech_start` / `vad.speech_end`.
-3. On speech end (or pause), faster-whisper transcribes the segment → `transcript.partial` during decoding, `transcript.final` at segment end.
-4. Translation provider translates final segments (source→target) → `translatedText` attached to final events.
-5. Concepts service runs deterministic keyword matching over accumulated lecture context; optional NVIDIA classification for ambiguous cases.
-6. Frontend maps concepts → visualization catalog suggestions; student selects element → question generation via NVIDIA API → editable → TTS/display.
+1. Frontend captures mic via AudioWorklet → PCM16 LE mono frames (declared `sampleRateHz`; 16 kHz native, others linearly resampled) → binary WebSocket frames (~250 ms each).
+2. `LiveTranscriptionSession` buffers PCM in memory with a finalized **watermark** (seconds). Every 0.25 s tick, when ≥0.4 s of new audio has accumulated, it transcribes the window `[watermark − 1.5 s overlap, buffer end]` through faster-whisper (`vad_filter=True`, `condition_on_previous_text=False`, greedy beam). Silero VAD runs inside faster-whisper; per-segment language detection when source is `auto`.
+3. Whisper segments whose end is ≥0.75 s before the window end and past the watermark become **finals** (`transcript.final`, emitted immediately with `translationStatus: pending`); the rest stream as deduplicated `transcript.partial` previews. The watermark advances; the buffer is trimmed at 300 s.
+4. Translation is **asynchronous**: a bounded worker queue (max 32, concurrency 2, LRU cache) translates finals via the configured provider in a thread with timeout → `translation.final` / `translation.failed` keyed by `transcriptId`. Captions never wait for translation. Source == target → `skipped`.
+5. On each final, deterministic bilingual concept matching runs (throttled, hysteresis-guarded); an active-concept change emits `concept.detected`. The optional NVIDIA classifier fires only when the dictionary found nothing (30 s cooldown, ≥10 tokens).
+6. Every final is persisted to SQLite and appended to the bounded rolling lecture context (60 segments; LLM prompts consume the last 12 / ≤4000 chars).
+7. Frontend maps `concept.detected.visualizationId` → catalog suggestion; student selects element + intent → `POST /api/questions` (deterministic templates first, LLM augmentation for custom/keywords) → editable → student **approves** → `POST /api/sessions/{id}/questions` → TTS/display. Nothing is ever sent automatically.
 
 ## 6. Internet dependency map
 
@@ -111,6 +118,7 @@
 
 ## 7. Phase boundaries
 
-- **Phase 1 (complete):** scaffold, selected/verified technologies, contracts, smoke tests. No full pipeline, no visualizers.
-- **Phase 2:** WS streaming pipeline (FR-1…FR-4), five initial visualizers with selectable elements, question builder, communication grid, TTS wiring.
-- **Phase 3+:** concept detection tuning, transcript history, assistant polish, optional extensions.
+- **Phase 1 (complete):** scaffold, selected/verified technologies, contracts, smoke tests.
+- **Phase 2 (complete):** full backend — WS streaming pipeline (FR-1…FR-4), translation pipeline with caching, concept detection, visualization registry + validation, Visual Question Builder, AAC vocabulary, lesson-aware assistant (chat + SSE), SQLite persistence, session/history/export/summarize endpoints, file/text test paths. 94/94 tests (see TESTING.md).
+- **Phase 3 (Codex):** frontend — mic capture + WS client, caption UI, five visualizers rendered from the registry (browser-side math/rendering), question builder + AAC grid + TTS wiring, lesson history UI. No backend changes expected.
+- **Phase 4+ (optional):** logic-gates/wave-interference/molecular-structures visualizations, additional Argos language pairs, concept detection tuning.
