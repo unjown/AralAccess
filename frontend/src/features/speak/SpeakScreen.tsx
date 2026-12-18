@@ -33,7 +33,7 @@ function SpeakScreen({ vocabulary, conceptLabel, language, onLanguageChange, spe
     }
     const terms = records.filter(item => !['basic', 'question_word', 'comprehension'].includes(item.category));
     return <section className="speakScreen">
-        <div className="screenHeading"><h1>Speak</h1>{conceptLabel && <span className="status">{conceptLabel}</span>}</div>
+        <div className="speakContext">{conceptLabel && <span className="status">{conceptLabel}</span>}</div>
         <div className="speakOptions"><label>Communication language<select value={language} onChange={event => onLanguageChange(event.target.value)}><option value="en">English</option><option value="tl">Filipino</option></select></label><span className="muted">Speech voice: {speechLanguage}</span></div>
         <div className="speakLayout"><div className="vocabularyGroups">{sections.map(section => {
             const items = section.id === 'lesson' ? terms : records.filter(item => item.category === section.id);

@@ -50,17 +50,13 @@ function ListenScreen(props: Props){
         if(file) props.onUpload(file);
     }
     return <section className="listenScreen">
-        <div className="screenHeading"><h1>Listen</h1><span className="status" role="status">{props.status}</span></div>
         <div className="listenToolbar">
             <label>Input source<select value={props.inputSource} disabled={active} onChange={event => props.onSourceChange(event.target.value as Props['inputSource'])}><option value="microphone">Microphone</option><option value="tab">Browser tab audio</option><option value="recording">Recorded audio or video</option><option value="text">Manual text</option></select></label>
             <label>Teacher language<select value={props.sourceLanguage} disabled={active} onChange={event => props.onSourceLanguageChange(event.target.value)}>{props.languages.sources.map(code => <option key={code} value={code}>{languageNames[code] || code}</option>)}</select></label>
             <label>Caption language<select value={props.targetLanguage} disabled={active} onChange={event => props.onTargetLanguageChange(event.target.value)}>{props.languages.targets.map(code => <option key={code} value={code}>{languageNames[code] || code}</option>)}</select></label>
+            {live && <div className="listenActions"><button className="primary" disabled={active} onClick={() => props.onStart(props.inputSource as 'microphone' | 'tab')}>Start</button><button disabled={props.status !== 'Listening' && props.status !== 'Paused'} onClick={props.onPauseResume}>{props.status === 'Paused' ? 'Resume' : 'Pause'}</button><button disabled={props.status !== 'Listening' && props.status !== 'Paused'} onClick={props.onStop}>Stop</button><span className="status" role="status">{props.status}</span></div>}
         </div>
-        {live && <div className="recordBar">
-            <strong>{props.inputSource === 'tab' ? 'Tab audio' : 'Microphone'}</strong>
-            <div className="actions"><button className="primary" disabled={active} onClick={() => props.onStart(props.inputSource as 'microphone' | 'tab')}>Start listening</button><button disabled={props.status !== 'Listening' && props.status !== 'Paused'} onClick={props.onPauseResume}>{props.status === 'Paused' ? 'Resume' : 'Pause'}</button><button disabled={props.status !== 'Listening' && props.status !== 'Paused'} onClick={props.onStop}>Stop</button></div>
-            {props.inputSource === 'tab' && <p>Choose a browser tab and enable its audio in the sharing dialog. Screen video is not sent to AralAccess.</p>}
-        </div>}
+        {live && props.inputSource === 'tab' && <p className="captureHint">Choose a browser tab and enable its audio in the sharing dialog. Screen video is not sent to AralAccess.</p>}
         {props.inputSource === 'recording' && <div className="recordBar"><label>Choose a recording<input type="file" accept="audio/*,video/*" disabled={props.busy} onChange={selectFile}/></label><p>Uploaded recordings are processed after selection. They are not live captions.</p></div>}
         {props.inputSource === 'text' && <div className="recordBar"><label>Lecture text<textarea value={props.manual} onChange={event => props.onManualChange(event.target.value)} /></label><button disabled={!props.manual.trim() || props.busy} onClick={props.onProcessText}>Process text</button><p>Manual text is an alternative input, not live speech.</p></div>}
         <div className={props.vizExpanded ? 'listenGrid expandedVisualization' : 'listenGrid'}>

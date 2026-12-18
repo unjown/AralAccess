@@ -30,4 +30,6 @@ backend/app/storage/*.db-shm
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/
+.vscode/*.log
+
+*.log

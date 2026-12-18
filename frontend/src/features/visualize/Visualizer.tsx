@@ -131,7 +131,7 @@ function Visualizer({ mode = 'full', catalog, vizId, onVizChange, lectureId, lan
         if(action === 'ask') onAsk(text);
     }
     return <section className={mode === 'inline' ? 'visualizeScreen inlineVisualize' : 'visualizeScreen'}>
-        {mode === 'full' && <><div className="screenHeading"><h1>Visualize</h1><span className="status">Interactive simulation</span></div>
+        {mode === 'full' && <>
         <label>Visualization<select value={vizId} onChange={event => onVizChange(event.target.value)}>{catalog.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label></>}
         {viz && <div className="vizWorkspace"><div className="simulationPane">
             {vizId === 'newtons-laws' && <div className="actions"><button aria-pressed={viewMode === 'three' && !threeUnavailable} disabled={threeUnavailable} onClick={() => setViewMode('three')}>3D model</button><button aria-pressed={viewMode === 'svg' || threeUnavailable} onClick={() => setViewMode('svg')}>2D diagram</button>{threeUnavailable && <small>WebGL unavailable; 2D diagram is active.</small>}</div>}

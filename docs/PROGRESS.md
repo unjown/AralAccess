@@ -1,5 +1,12 @@
 # PROGRESS
 
+## Frontend density refinement — 2026-12-17
+
+- Replaced the separate brand/settings row and navigation row with one shared 68px desktop header. Brand, five text navigation links and Settings now share the row; the active destination uses a restrained underline. Mobile retains the compact header and bottom navigation.
+- Removed redundant oversized page headings from Listen, Speak, Visualize, Ask and Lessons. Listen now places input/language selectors, recording actions and status in one compact toolbar. Its caption and inline visualization workspaces use a 55/45 desktop split and stack on narrower screens.
+- Added consistent compact spacing and control sizing for AAC, simulation controls, chat and saved lessons. Existing accessibility settings, adjustable captions, tab-capture guidance and error text remain available. No backend, audio, translation, AI or scientific calculation behavior changed.
+- Frontend verification on 2026-12-17: `npm run build` passed (TypeScript clean; Vite emitted the existing >500 kB Newton 3D chunk warning); `npm run lint` passed with no output. The in-app browser host was unavailable, so rendered desktop/mobile viewport inspection and interaction checks were not completed. Responsive CSS was reviewed in source; this does not substitute for browser testing.
+
 ## Inline visualization upgrade — 2026-12-17
 
 - Listen now renders a supported, confident concept beside captions automatically, with pin and expand controls. The same visualizer and scene state are shared with Visualize. Finalized lecture text supplies validated values; student adjustments take precedence.

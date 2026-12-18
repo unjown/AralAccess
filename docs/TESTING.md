@@ -1,5 +1,17 @@
 # TESTING
 
+## Frontend density refinement — 2026-12-17
+
+| Check | Actual result |
+| --- | --- |
+| Frontend `npm run build` | Passed; TypeScript clean, 34 modules; Vite reports the existing Newton 3D chunk at 558.48 kB minified (137.59 kB gzip) |
+| Frontend `npm run lint` | Passed with no output |
+| Desktop and mobile browser viewport inspection | Not executed: the in-app browser host returned `The browser access host is unavailable` when opening `http://127.0.0.1:5173/` |
+| Source layout review | Confirmed 68px desktop header, compact mobile header/bottom navigation, 55/45 desktop Listen grid, and single-column layout at widths <=800px; source review is not rendered browser validation |
+| Backend and audio regression tests | Not run for this frontend-only refinement; backend and audio files were not modified |
+
+The viewport, horizontal overflow, keyboard navigation and touch-target checks remain pending in an available browser. No browser interaction pass is claimed.
+
 ## Inline visualization upgrade — 2026-12-17
 
 - Backend: `cd backend && .venv\Scripts\python.exe -m pytest -q` → **100 passed in 59.21 s**.

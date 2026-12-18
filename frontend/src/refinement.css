@@ -6,6 +6,106 @@
     --line: #ccd9ce;
 }
 .app{
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+}
+.appHeader{
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    height: 68px;
+    padding: 0 max(1rem, calc((100vw - 1440px) / 2));
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+.appHeader strong{
+    flex: 0 0 auto;
+    color: var(--green);
+    font-size: 1.15rem;
+    letter-spacing: -.035em;
+}
+.appHeader nav{
+    display: flex;
+    align-items: center;
+    gap: .15rem;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+.appHeader nav button{
+    position: relative;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: .45rem .7rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #46564a;
+    font-size: .92rem;
+    font-weight: 600;
+}
+.appHeader nav button.active{
+    background: transparent;
+    color: var(--green);
+}
+.appHeader nav button.active::after{
+    position: absolute;
+    right: .7rem;
+    bottom: 1px;
+    left: .7rem;
+    height: 2px;
+    background: var(--green);
+    content: '';
+}
+.settingsButton{
+    margin-left: auto;
+    min-height: 42px;
+}
+main{
+    max-width: 1440px;
+    padding: 1rem 1.25rem 3rem;
+}
+main.listenMain{
+    max-width: none;
+    padding: .65rem 1rem 1rem;
+}
+.screenHeading{
+    display: none;
+}
+h2{
+    font-size: 1.12rem;
+    margin: .15rem 0 .5rem;
+}
+h3{
+    margin: .65rem 0 .35rem;
+    font-size: .95rem;
+}
+p{
+    line-height: 1.42;
+    margin: .3rem 0 .5rem;
+}
+label{
+    margin: .2rem 0;
+    font-size: .88rem;
+}
+input, select, textarea{
+    margin-top: .2rem;
+    padding: .42rem .55rem;
+}
+button{
+    padding: .42rem .65rem;
+}
+header:not(.appHeader), nav:not(.appHeader nav){
+    display: none;
+}
+nav button{
+    flex: 0 0 auto;
+}
+.app{
     background: var(--paper);
     color: var(--ink);
 }
@@ -118,10 +218,37 @@ button{
     border: 0;
 }
 .listenToolbar{
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem .7rem;
     align-items: end;
+    margin: 0 0 .55rem;
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--line);
+}
+.listenToolbar label{
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+}
+.listenToolbar label select{
+    width: auto;
+    min-width: 112px;
+    max-width: 190px;
+}
+.listenActions{
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    margin-left: auto;
+}
+.listenActions .status{
+    margin-left: .2rem;
+}
+.captureHint{
+    margin: -.25rem 0 .45rem;
+    color: #586b5d;
+    font-size: .8rem;
 }
 .recordBar{
     display: flex;
@@ -157,7 +284,9 @@ button{
     display: grid;
     grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
     align-items: start;
-    gap: .75rem;
+    gap: .65rem;
+    height: calc(100vh - 174px);
+    min-height: 430px;
 }
 .listenGrid.expandedVisualization{
     grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
@@ -168,6 +297,8 @@ button{
     border-radius: 10px;
     background: var(--surface);
     padding: .8rem;
+    max-height: 100%;
+    overflow: auto;
 }
 .liveVizPanel .panelHeading{
     align-items: start;
@@ -198,6 +329,12 @@ button{
     background: var(--surface);
     padding: .8rem;
 }
+.captionPanel{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: 100%;
+}
 .panelHeading{
     display: flex;
     justify-content: space-between;
@@ -207,8 +344,8 @@ button{
     color: #657468;
 }
 .captionFeed{
-    max-height: 540px;
-    min-height: 280px;
+    flex: 1;
+    min-height: 0;
     overflow: auto;
 }
 .captionSegment{
@@ -242,6 +379,41 @@ button{
     align-items: end;
     gap: .7rem;
     margin-bottom: .6rem;
+}
+.speakContext, .askStatus, .lessonCount{
+    min-height: 1px;
+    margin-bottom: .25rem;
+}
+.lessonEntry{
+    gap: .45rem;
+    padding: .35rem 0;
+}
+.lessonEntry a, .lessonEntry > button:last-child{
+    flex: 0 0 auto;
+    font-size: .84rem;
+}
+.lessonDetail{
+    padding: .65rem .8rem;
+}
+.conversation{
+    height: min(62vh, 620px);
+}
+.chatComposer textarea{
+    min-height: 48px;
+    max-height: 110px;
+}
+.vizSide{
+    padding: .6rem;
+}
+.vizSide .controls{
+    gap: .4rem;
+}
+.vizSide .controls label{
+    margin: .15rem 0;
+}
+.questionBuilder{
+    margin-top: .55rem;
+    padding-top: .5rem;
 }
 .speakOptions label{
     width: min(220px, 55vw);
@@ -492,29 +664,75 @@ button{
     .listenGrid, .listenGrid.expandedVisualization, .speakLayout, .vizWorkspace, .lessonsLayout{
         grid-template-columns: 1fr;
     }
+    .listenGrid{
+        height: auto;
+        min-height: 0;
+    }
+    .captionPanel{
+        height: min(44vh, 380px);
+        min-height: 260px;
+    }
+    .liveVizPanel{
+        max-height: none;
+    }
     .composerPanel{
         position: static;
-    }
-    .listenToolbar{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 @media(max-width: 650px){
     main{
         padding: .55rem .7rem 5.2rem;
     }
-    nav{
-        padding: .3rem;
+    .appHeader{
+        position: sticky;
+        height: 56px;
+        padding: 0 .7rem;
     }
-    nav button{
-        font-size: .78rem;
-        padding: .35rem .1rem;
+    .appHeader strong{
+        font-size: 1rem;
+    }
+    .appHeader nav{
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        display: flex;
+        justify-content: space-around;
+        padding: .25rem;
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+    }
+    .appHeader nav button{
+        min-width: 0;
+        padding: .3rem .25rem;
+        font-size: .76rem;
+    }
+    .appHeader nav button.active::after{
+        right: .35rem;
+        left: .35rem;
+    }
+    .settingsButton{
+        min-height: 40px;
+        padding: .3rem .45rem;
+        font-size: .82rem;
+    }
+    main.listenMain{
+        padding-bottom: 5.2rem;
     }
     .listenToolbar{
-        grid-template-columns: 1fr 1fr;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .4rem;
     }
-    .listenToolbar label:first-child{
+    .listenActions{
         grid-column: 1 / -1;
+        margin-left: 0;
+        flex-wrap: wrap;
+    }
+    .listenToolbar label select{
+        width: 100%;
+        max-width: none;
     }
     .vocabularyGroups{
         grid-template-columns: 1fr;
